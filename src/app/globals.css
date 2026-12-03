@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #141414;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #f4f2ff;
+  --muted: rgba(244, 242, 255, 0.55);
+  --violet: #7b61ff;
+  --violet-soft: #a79bff;
+  --lime: #c9f269;
+  --coral: #ff6f61;
+  --cyan: #8ce9f3;
+  --pink: #ff7eb6;
+  --amber: #ffc44d;
+  --accent: var(--violet-soft);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-lime: var(--lime);
+  --color-coral: var(--coral);
+  --color-cyan: var(--cyan);
+  --color-pink: var(--pink);
+  --color-accent: var(--accent);
+  --font-display: var(--font-unbounded), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Film grain over everything ---------- */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- Blurred light blobs ---------- */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.85;
+  will-change: transform;
+}
+.blob-drift-a { animation: drift-a 18s ease-in-out infinite alternate; }
+.blob-drift-b { animation: drift-b 22s ease-in-out infinite alternate; }
+.blob-drift-c { animation: drift-c 26s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(8vw, 6vh) rotate(20deg) scale(1.1); } }
+@keyframes drift-b { to { transform: translate(-10vw, -5vh) rotate(-15deg) scale(0.95); } }
+@keyframes drift-c { to { transform: translate(5vw, -8vh) rotate(30deg) scale(1.15); } }
+
+/* Concentric "signal" rings, like the loading screens */
+.ring {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  filter: blur(14px);
+  border: 18px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    linear-gradient(90deg, var(--violet), var(--cyan), var(--lime), var(--cyan), var(--violet)) border-box;
+  animation: ring-pulse 2.8s ease-in-out infinite;
+}
+@keyframes ring-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.text-display {
+  font-family: var(--font-unbounded), "Arial Black", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+
+.fade-up { animation: fade-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.glow-ring {
+  box-shadow:
+    0 0 0 3px rgba(123, 97, 255, 0.9),
+    0 0 22px 6px rgba(255, 111, 97, 0.55),
+    0 0 40px 10px rgba(140, 233, 243, 0.35);
+}
+
+/* Inputs */
+.field {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.field::placeholder { color: rgba(244, 242, 255, 0.35); }
+.field:focus { border-color: var(--accent); background: var(--surface-strong); }
+select.field { appearance: none; }
+select.field option { background: #1d1d1d; }
+
+.label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.9rem 1.6rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, opacity 0.15s, background 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+.btn-primary { background: #fff; color: #111; }
+.btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.btn-ghost:hover { background: var(--surface-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after, .blob-drift-a, .blob-drift-b, .blob-drift-c, .ring, .fade-up { animation: none !important; }
 }

@@ -1,0 +1,22 @@
+# Runs the prebuilt images published by GitHub Actions (no build on the server).
+#   IMAGE_PREFIX=ghcr.io/<github-user>/<repo> docker compose -f docker-compose.prod.yml up -d
+services:
+  app:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-app:${TAG:-latest}
+    ports:
+      - "3000:3000"
+    env_file: .env.production
+    environment:
+      OCR_URL: http://ocr:8001
+    volumes:
+      - soundtwin-data:/data
+    depends_on:
+      - ocr
+    restart: unless-stopped
+
+  ocr:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}-ocr:${TAG:-latest}
+    restart: unless-stopped
+
+volumes:
+  soundtwin-data:

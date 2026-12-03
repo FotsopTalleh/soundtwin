@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env.production
+    environment:
+      OCR_URL: http://ocr:8001
+    volumes:
+      - soundtwin-data:/data
+    depends_on:
+      - ocr
+    restart: unless-stopped
+
+  # Screenshot reader (PP-OCRv5 mobile). Internal only, not exposed to the internet.
+  ocr:
+    build: ./ocr
+    restart: unless-stopped
+
+volumes:
+  soundtwin-data:
