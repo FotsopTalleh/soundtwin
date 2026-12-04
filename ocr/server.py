@@ -158,4 +158,16 @@ if __name__ == "__main__":
     host, port = os.environ.get("OCR_HOST", "127.0.0.1"), int(os.environ.get("OCR_PORT", "8001"))
     ENGINE(np.zeros((32, 32, 3), dtype=np.uint8))  # warm up so the first user isn't slow
     print(f"OCR service (PP-OCRv5 mobile) listening on http://{host}:{port}", flush=True)
-    ThreadingHTTPServer((host, port), Handler).serve_forever()
+    server_cls = ThreadingHTTPServer
+    if ":" in host:  # IPv6 / dual-stack (e.g. "::" for Railway private networking)
+        import socket
+
+        class DualStack(ThreadingHTTPServer):
+            address_family = socket.AF_INET6
+
+            def server_bind(self):
+                self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+                super().server_bind()
+
+        server_cls = DualStack
+    server_cls((host, port), Handler).serve_forever()

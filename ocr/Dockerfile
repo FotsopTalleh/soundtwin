@@ -1,5 +1,5 @@
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OCR_HOST=0.0.0.0 OCR_PORT=8001
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OCR_HOST=:: OCR_PORT=8001
 # OpenCV runtime libraries needed by rapidocr
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
