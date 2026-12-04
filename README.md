@@ -73,6 +73,19 @@ IMAGE_PREFIX=ghcr.io/<user>/<repo> docker compose -f docker-compose.prod.yml up 
 If the repo is private, run `docker login ghcr.io` first (or make the packages public in GitHub → Packages).
 The same images work on any container host (Railway, Fly.io, Render, a VPS); give the app a persistent volume at `/data`.
 
+## Live deployment (Railway)
+
+Project `soundtwin` on Railway, two services deployed with `railway up`:
+
+| Service | What | Notes |
+|---|---|---|
+| `app` | Next.js app (root `Dockerfile`) | Public URL https://app-production-5bb1bb32.up.railway.app, volume `/data` (SQLite), vars `AUTH_SECRET`, `APP_URL`, `DATA_DIR=/data`, `OCR_URL=http://ocr.railway.internal:8001`, `PORT=3000` |
+| `ocr` | Screenshot reader (`ocr/Dockerfile`) | Private network only, listens on `::` |
+
+Redeploy after changes: `railway up -s app` (and `railway up ocr --path-as-root -s ocr` for the reader).
+Custom domain later: Railway → app → Settings → Networking → Custom Domain, add the CNAME it shows at your DNS provider, then update `APP_URL`.
+Email is off (no `SMTP_*` vars): notifications are in-app and no email confirmation is required.
+
 ## How it works
 
 ### User flow
