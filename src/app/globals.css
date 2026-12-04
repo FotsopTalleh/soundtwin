@@ -72,12 +72,51 @@ body {
   opacity: 0.85;
   will-change: transform;
 }
-.blob-drift-a { animation: drift-a 18s ease-in-out infinite alternate; }
-.blob-drift-b { animation: drift-b 22s ease-in-out infinite alternate; }
-.blob-drift-c { animation: drift-c 26s ease-in-out infinite alternate; }
-@keyframes drift-a { to { transform: translate(8vw, 6vh) rotate(20deg) scale(1.1); } }
-@keyframes drift-b { to { transform: translate(-10vw, -5vh) rotate(-15deg) scale(0.95); } }
-@keyframes drift-c { to { transform: translate(5vw, -8vh) rotate(30deg) scale(1.15); } }
+.blob-drift-a { animation: drift-a 13s ease-in-out infinite alternate, hue 20s linear infinite alternate; }
+.blob-drift-b { animation: drift-b 16s ease-in-out infinite alternate, hue 26s linear infinite alternate-reverse; }
+.blob-drift-c { animation: drift-c 11s ease-in-out infinite alternate, hue 18s linear infinite alternate; }
+@keyframes drift-a {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  35% { transform: translate(14vw, 8vh) rotate(18deg) scale(1.18); }
+  70% { transform: translate(4vw, 18vh) rotate(-10deg) scale(0.92); }
+  100% { transform: translate(-8vw, 6vh) rotate(26deg) scale(1.12); }
+}
+@keyframes drift-b {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  40% { transform: translate(-16vw, -9vh) rotate(-20deg) scale(1.15); }
+  75% { transform: translate(6vw, -16vh) rotate(12deg) scale(0.9); }
+  100% { transform: translate(-6vw, -4vh) rotate(-28deg) scale(1.08); }
+}
+@keyframes drift-c {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(10vw, -14vh) rotate(40deg) scale(1.3); }
+  100% { transform: translate(-6vw, 6vh) rotate(-20deg) scale(0.9); }
+}
+@keyframes hue { to { filter: blur(48px) hue-rotate(50deg) saturate(1.25); } }
+
+/* ---------- Ambient layer shared by every screen ---------- */
+.aurora {
+  position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax;
+  margin: -80vmax 0 0 -80vmax; opacity: 0.16; filter: blur(70px);
+  background: conic-gradient(from 0deg, var(--violet), transparent 18%, var(--cyan) 30%, transparent 45%, var(--lime) 58%, transparent 72%, var(--coral) 85%, var(--violet));
+  animation: spin 40s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.mote {
+  position: absolute; bottom: -10px; border-radius: 9999px; background: #fff;
+  box-shadow: 0 0 10px 2px rgba(255,255,255,0.45);
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: var(--o, 0.5); }
+  50% { transform: translate(var(--dx, 20px), -55vh); }
+  90% { opacity: var(--o, 0.5); }
+  100% { transform: translate(0, -110vh); opacity: 0; }
+}
+.eq { position: absolute; inset-inline: 0; bottom: 0; height: 22vh; display: flex; align-items: flex-end; gap: 0.6vw; padding-inline: 2vw; opacity: 0.12; mask-image: linear-gradient(to top, #000, transparent); }
+.eq span { flex: 1; height: 100%; border-radius: 9999px 9999px 0 0; background: linear-gradient(to top, var(--violet), var(--cyan), var(--lime)); transform-origin: bottom; animation: eq ease-in-out infinite alternate; }
+@keyframes eq { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }
 
 /* Concentric "signal" rings, like the loading screens */
 .ring {
@@ -160,5 +199,6 @@ select.field option { background: #1d1d1d; }
 .btn-ghost:hover { background: var(--surface-strong); }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain::after, .blob-drift-a, .blob-drift-b, .blob-drift-c, .ring, .fade-up { animation: none !important; }
+  .grain::after, .blob-drift-a, .blob-drift-b, .blob-drift-c, .ring, .fade-up, .aurora, .mote, .eq span { animation: none !important; }
+  .mote { display: none; }
 }

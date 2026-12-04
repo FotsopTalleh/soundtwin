@@ -4,6 +4,7 @@ type Variant = "violet" | "lime" | "coral" | "rainbow" | "rings";
 export function Backdrop({ variant = "violet" }: { variant?: Variant }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div className="aurora" />
       {variant === "violet" && (
         <>
           <div className="blob blob-drift-a" style={{ width: "60vw", height: "40vh", left: "-10vw", top: "-12vh", background: "var(--violet)", opacity: 0.55 }} />
@@ -31,6 +32,7 @@ export function Backdrop({ variant = "violet" }: { variant?: Variant }) {
         </>
       )}
       {variant === "rings" && <Rings />}
+      <Ambient />
     </div>
   );
 }
@@ -45,6 +47,42 @@ function Rings() {
       {sizes.map((s, i) => (
         <div key={`b${s}`} className="ring" style={{ width: s * 1.6, height: s * 0.55, bottom: `${-4 + i * -2}%`, animationDelay: `${i * 0.25}s`, transform: `translateX(-50%) translateY(${i * 18}px)` }} />
       ))}
+    </>
+  );
+}
+
+// Deterministic pseudo-random so server and client render the same markup.
+const rnd = (i: number, k: number) => {
+  const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+  return Math.round((x - Math.floor(x)) * 1000) / 1000;
+};
+
+function Ambient() {
+  return (
+    <>
+      <div className="eq">
+        {Array.from({ length: 28 }, (_, i) => (
+          <span key={i} style={{ animationDuration: `${(0.9 + rnd(i, 1) * 1.6).toFixed(2)}s`, animationDelay: `${(-rnd(i, 2) * 2).toFixed(2)}s` }} />
+        ))}
+      </div>
+      {Array.from({ length: 18 }, (_, i) => {
+        const size = Math.round(2 + rnd(i, 3) * 3);
+        return (
+          <span
+            key={i}
+            className="mote"
+            style={{
+              left: `${(rnd(i, 4) * 100).toFixed(1)}%`,
+              width: size,
+              height: size,
+              animationDuration: `${(14 + rnd(i, 5) * 16).toFixed(1)}s`,
+              animationDelay: `${(-rnd(i, 6) * 30).toFixed(1)}s`,
+              ["--dx" as string]: `${Math.round((rnd(i, 7) - 0.5) * 120)}px`,
+              ["--o" as string]: (0.25 + rnd(i, 8) * 0.45).toFixed(2),
+            }}
+          />
+        );
+      })}
     </>
   );
 }
