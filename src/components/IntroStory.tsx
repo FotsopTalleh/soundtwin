@@ -9,22 +9,31 @@ const SLIDES = [
   { variant: "lime", color: "var(--lime)", title: "Don't freak out. Let's find them.", sub: "Then say hi." },
 ] as const;
 
+const SLIDE_MS = 3200;
+
 export function IntroStory({ children }: { children: React.ReactNode }) {
   const [i, setI] = useState(0);
   const last = i === SLIDES.length - 1;
+  // The timer only runs after hydration, so the bar must not start filling before then either.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     if (last) return;
-    const t = setTimeout(() => setI((v) => v + 1), 3200);
+    const t = setTimeout(() => setI((v) => v + 1), SLIDE_MS);
     return () => clearTimeout(t);
   }, [i, last]);
 
   const s = SLIDES[i];
   return (
-    <main className="relative flex min-h-dvh flex-col" onClick={() => !last && setI(i + 1)}>
+    <main className="relative flex min-h-dvh flex-col" onClick={(e) => {
+        // Story controls: tap the left third to go back, anywhere else to go forward.
+        if (e.clientX < window.innerWidth / 3) setI(Math.max(0, i - 1));
+        else if (!last) setI(i + 1);
+      }}>
       <Backdrop variant={s.variant} key={s.variant} />
       <div className="pt-3">
-        <StoryProgress step={i} total={SLIDES.length} />
+        <StoryProgress key={ready ? "live" : "ssr"} step={i} total={SLIDES.length} duration={last ? undefined : ready ? SLIDE_MS : 1e9} />
       </div>
       <TopBar />
       <section className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 text-center">

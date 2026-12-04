@@ -94,6 +94,9 @@ body {
 }
 @keyframes hue { to { filter: blur(48px) hue-rotate(50deg) saturate(1.25); } }
 
+.story-fill { width: 0; animation: story-fill linear forwards; }
+@keyframes story-fill { to { width: 100%; } }
+
 /* ---------- Ambient layer shared by every screen ---------- */
 .aurora {
   position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax;
@@ -199,6 +202,7 @@ select.field option { background: #1d1d1d; }
 .btn-ghost:hover { background: var(--surface-strong); }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain::after, .blob-drift-a, .blob-drift-b, .blob-drift-c, .ring, .fade-up, .aurora, .mote, .eq span { animation: none !important; }
+  .grain::after, .blob-drift-a, .blob-drift-b, .blob-drift-c, .ring, .fade-up, .story-fill, .aurora, .mote, .eq span { animation: none !important; }
   .mote { display: none; }
+  .story-fill { width: 100%; }
 }

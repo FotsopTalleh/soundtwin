@@ -36,12 +36,20 @@ export function TopBar({
   );
 }
 
-export function StoryProgress({ step, total }: { step: number; total: number }) {
+/**
+ * Story-style segments. With `duration` (ms) the current segment fills over that time, in sync with an
+ * auto-advance timer; without it, segments up to and including the current step are filled.
+ */
+export function StoryProgress({ step, total, duration }: { step: number; total: number; duration?: number }) {
   return (
     <div className="relative z-10 flex gap-1.5 px-5" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1}>
       {Array.from({ length: total }, (_, i) => (
         <div key={i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/20">
-          <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: i < step ? "100%" : i === step ? "50%" : "0%" }} />
+          {i === step && duration ? (
+            <div key={`fill-${step}`} className="story-fill h-full rounded-full bg-white" style={{ animationDuration: `${duration}ms` }} />
+          ) : (
+            <div className="h-full rounded-full bg-white transition-[width] duration-300" style={{ width: i <= step ? "100%" : "0%" }} />
+          )}
         </div>
       ))}
     </div>
