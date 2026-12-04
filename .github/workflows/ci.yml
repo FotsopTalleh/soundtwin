@@ -62,3 +62,23 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  # Keeps Railway identical to main. Needs a RAILWAY_TOKEN repo secret (Railway project token);
+  # skipped until that secret exists.
+  railway:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Railway
+        if: env.RAILWAY_TOKEN != ''
+        run: |
+          npm i -g @railway/cli
+          railway up ocr --path-as-root --service ocr --ci
+          railway up --service app --ci
+      - name: Skipped (no RAILWAY_TOKEN secret)
+        if: env.RAILWAY_TOKEN == ''
+        run: echo "::notice::Add a RAILWAY_TOKEN repo secret to enable auto-deploys."
